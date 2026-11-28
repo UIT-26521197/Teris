@@ -7,6 +7,11 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y, b;
+vector<int> bag;
+char currentBlock[4][4];
+int next_b = -1;
+int hold_b = -1;
+bool canHold = true;
 char blocks[][4][4] ={
         {{' ','I',' ',' '},
          {' ','I',' ',' '},
