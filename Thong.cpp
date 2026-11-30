@@ -21,3 +21,17 @@ const char SHAPES[7][4][4] = {
     {{' ',' ',' ',' '}, {'J',' ',' ',' '}, {'J','J','J',' '}, {' ',' ',' ',' '}},
     {{' ',' ',' ',' '}, {' ',' ','L',' '}, {'L','L','L',' '}, {' ',' ',' ',' '}}
 };
+
+// Giúp các khối ra đều, không bị lặp vô lý
+int getNextFromBag() {
+    if (bag.empty()) {
+        bag = {0, 1, 2, 3, 4, 5, 6};
+        for (int i = 6; i > 0; i--) {
+            int j = rand() % (i + 1);
+            swap(bag[i], bag[j]);
+        }
+    }
+    int res = bag.back();
+    bag.pop_back();
+    return res;
+}
