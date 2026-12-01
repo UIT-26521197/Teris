@@ -15,6 +15,7 @@ int main() {
 
     int tick = 0;
     int speed = 10;
+    bool isPaused = false;
 
     while (true) {
         while (_kbhit()) {
@@ -23,18 +24,35 @@ int main() {
                 gotoXY(0, H + 1);
                 return 0;
             }
-
-            if (c == 'a' && canMove(-1, 0)) x--;
-            else if (c == 'd' && canMove(1, 0)) x++;
-            else if ((c == 's' || c == 'x') && canMove(0, 1)) { y++; score += 1; }
-            else if (c == 'w') rotateBlock();
-            else if (c == 'c') holdBlock();
-            else if (c == ' ') {
-                while (canMove(0, 1)) { y++; score += 2; }
-                tick = speed;
+            if (c == 'r') {
+                system("cls");
+                initGame();
+                isPaused = false;
+                break;
             }
-            if (score > highScore) highScore = score;
-            draw();
+            if (c == 'p') {
+                isPaused = !isPaused;
+                draw(isPaused);
+            }
+
+            if (!isPaused) {
+                if (c == 'a' && canMove(-1, 0)) x--;
+                else if (c == 'd' && canMove(1, 0)) x++;
+                else if ((c == 's' || c == 'x') && canMove(0, 1)) { y++; score += 1; }
+                else if (c == 'w') rotateBlock();
+                else if (c == 'c') holdBlock();
+                else if (c == ' ') {
+                    while (canMove(0, 1)) { y++; score += 2; }
+                    tick = speed;
+                }
+                if (score > highScore) highScore = score;
+                draw();
+            }
+        }
+
+        if (isPaused) {
+            Sleep(50);
+            continue;
         }
 
         tick++;
