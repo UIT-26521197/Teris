@@ -24,6 +24,12 @@ int main() {
                 else if (c == 'd' && canMove(1, 0)) x++;
                 else if ((c == 's' || c == 'x') && canMove(0, 1)) { y++; score += 1; }
                 else if (c == 'w') rotateBlock();
+                else if (c == 'c') holdBlock();
+                else if (c == ' ') {
+                while (canMove(0, 1)) { y++; score += 2; }
+                tick = speed;
+                }
+            if (score > highScore) highScore = score;
                 draw();
                 gotoXY(0, H + 1);
                 return 0;
