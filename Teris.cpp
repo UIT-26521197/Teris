@@ -17,6 +17,13 @@ int main() {
     int speed = 10;
 
     while (true) {
+        while (_kbhit()) {
+            char c = tolower(_getch());
+            if (c == 'q') {
+                gotoXY(0, H + 1);
+                return 0;
+            }
+        }
         draw();
         Sleep(50);
     }
