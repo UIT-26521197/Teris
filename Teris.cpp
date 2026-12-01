@@ -11,6 +11,10 @@ bool isBomb = false;
 bool nextIsBomb = false;
 int spawnCounter = 0;
 
+bool showAIHint = true; 
+int aiBestX = 0, aiBestY = 0, aiBestRot = 0;
+char aiBestBlock[4][4];
+
 int main() {
     srand(time(0));
     system("cls");
@@ -36,6 +40,10 @@ int main() {
             }
             if (c == 'p') {
                 isPaused = !isPaused;
+                draw(isPaused);
+            }
+            if (c == 'h') {
+                showAIHint = !showAIHint;
                 draw(isPaused);
             }
 
