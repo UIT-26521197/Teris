@@ -48,6 +48,16 @@ int main() {
                 block2Board();
                 removeLine();
                 spawnBlock();
+                if (!canMove(0, 0)) {
+                    draw();
+                    if (showGameOverPrompt()) {
+                        system("cls");
+                        initGame();
+                    } else {
+                        gotoXY(0, H + 1);
+                        break;
+                    }
+                }
             }
         }
 
