@@ -35,6 +35,18 @@ int main() {
                 return 0;
             }
         }
+        tick++;
+        speed = max(2, 11 - level);
+        if (tick >= speed) {
+            tick = 0;
+            if (canMove(0, 1)) {
+                y++;
+            } else {
+                block2Board();
+                removeLine();
+                spawnBlock();
+            }
+        }
         draw();
         Sleep(50);
     }
