@@ -11,7 +11,7 @@ bool isBomb = false;
 bool nextIsBomb = false;
 int spawnCounter = 0;
 
-bool showAIHint = true; 
+bool showAIHint = true;
 int aiBestX = 0, aiBestY = 0, aiBestRot = 0;
 char aiBestBlock[4][4];
 
@@ -55,6 +55,15 @@ int main() {
                 else if (c == 'c') holdBlock();
                 else if (c == ' ') {
                     while (canMove(0, 1)) { y++; score += 2; }
+                    tick = speed;
+                }
+                else if (c == 'g') {
+                    for (int i = 0; i < 4; i++)
+                        for (int j = 0; j < 4; j++)
+                            currentBlock[i][j] = aiBestBlock[i][j];
+                    x = aiBestX;
+                    y = aiBestY;
+                    score += 5;
                     tick = speed;
                 }
                 if (score > highScore) highScore = score;
