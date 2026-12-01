@@ -7,6 +7,10 @@ int score = 0, highScore = 0, linesCleared = 0, level = 1, combo = -1;
 char currentBlock[4][4];
 vector<int> bag;
 
+bool isBomb = false;
+bool nextIsBomb = false;
+int spawnCounter = 0;
+
 int main() {
     srand(time(0));
     system("cls");
