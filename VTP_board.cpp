@@ -6,4 +6,10 @@ void initGame() {
         for (int j = 0; j < W; j++)
             if (i == 0 || i == H - 1 || j == 0 || j == W - 1) board[i][j] = '#';
             else board[i][j] = ' ';
+
+    score = 0;
+    linesCleared = 0;
+    level = 1;
+    combo = -1;
+    hold_b = -1;
 }
