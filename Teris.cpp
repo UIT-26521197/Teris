@@ -173,6 +173,61 @@ bool canMove(int dx, int dy)
         for (int j = 0; j < 4; j++)
             if (blocks[b][i][j] != ' ')
             {
+vector<int> bag;
+int next_b = -1;
+int hold_b = -1;
+bool canHold = true;
+
+const char SHAPES[7][4][4] = {
+    {{' ','I',' ',' '}, {' ','I',' ',' '}, {' ','I',' ',' '}, {' ','I',' ',' '}},
+    {{' ',' ',' ',' '}, {' ','O','O',' '}, {' ','O','O',' '}, {' ',' ',' ',' '}},
+    {{' ',' ',' ',' '}, {' ','T',' ',' '}, {'T','T','T',' '}, {' ',' ',' ',' '}},
+    {{' ',' ',' ',' '}, {' ','S','S',' '}, {'S','S',' ',' '}, {' ',' ',' ',' '}},
+    {{' ',' ',' ',' '}, {'Z','Z',' ',' '}, {' ','Z','Z',' '}, {' ',' ',' ',' '}},
+    {{' ',' ',' ',' '}, {'J',' ',' ',' '}, {'J','J','J',' '}, {' ',' ',' ',' '}},
+    {{' ',' ',' ',' '}, {' ',' ','L',' '}, {'L','L','L',' '}, {' ',' ',' ',' '}}
+};
+int getNextFromBag() {
+    if (bag.empty()) {
+        bag = {0, 1, 2, 3, 4, 5, 6};
+        for (int i = 6; i > 0; i--) {
+            int j = rand() % (i + 1);
+            swap(bag[i], bag[j]);
+        }
+    }
+    int res = bag.back();
+    bag.pop_back();
+    return res;
+}
+void loadShape(int type) {
+    x = W / 2 - 2;
+    y = 0;
+    b = type;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            currentBlock[i][j] = SHAPES[b][i][j];
+}
+void spawnBlock() {
+    loadShape(next_b);
+    next_b = getNextFromBag();
+    canHold = true;
+}
+void holdBlock() {
+    if (!canHold) return;
+    if (hold_b == -1) {
+        hold_b = b;
+        spawnBlock();
+    } else {
+        int temp = b;
+        loadShape(hold_b);
+        hold_b = temp;
+    }
+    canHold = false;
+}
+bool canMove(int dx, int dy){
+    for (int i = 0; i < 4; i++ )
+        for (int j = 0; j < 4; j++ )
+            if (blocks[b][i][j] != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
                 if (xt < 1 || xt >= W - 1 || yt < 0 || yt >= H - 1)
