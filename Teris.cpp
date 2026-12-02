@@ -106,42 +106,23 @@ bool canMove(int dx, int dy) {
     return checkCollision(x + dx, y + dy, currentBlock);
 }
 
-void rotateMatrixCW(const char src[4][4], char dst[4][4]) {
+void rotateBlock() {
+    if (b == 1) return;
+    char temp[4][4];
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            dst[j][3 - i] = src[i][j];
-}
+            temp[j][3 - i] = currentBlock[i][j];
 
-void copyBlock(char dst[4][4], const char src[4][4]) {
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            dst[i][j] = src[i][j];
-}
-
-bool isSameShape(const char a[4][4], const char c[4][4]) {
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            if (a[i][j] != c[i][j]) return false;
-    return true;
-}
-
-bool tryApplyWallKick(const char rotated[4][4]) {
     int kicks[] = {0, -1, 1, -2, 2};
     for (int k : kicks) {
-        if (checkCollision(x + k, y, rotated)) {
+        if (checkCollision(x + k, y, temp)) {
             x += k;
-            copyBlock(currentBlock, rotated);
-            return true;
+            for (int i = 0; i < 4; i++)
+                for (int j = 0; j < 4; j++)
+                    currentBlock[i][j] = temp[i][j];
+            return;
         }
     }
-    return false;
-}
-
-void rotateBlock() {
-    char temp[4][4];
-    rotateMatrixCW(currentBlock, temp);
-    if (isSameShape(currentBlock, temp)) return;
-    tryApplyWallKick(temp);
 }
 
 bool isGrounded() {
