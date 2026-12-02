@@ -82,14 +82,22 @@ void loadCurrentBlock() {
             currentBlock[i][j] = blocks[b][i][j];
 }
 
+bool isInsideBoard(int xt, int yt) {
+    return xt >= 1 && xt < W - 1 && yt < H - 1;
+}
+
+bool hasBoardObstacle(int xt, int yt) {
+    return yt >= 1 && board[yt][xt] != ' ';
+}
+
 bool canMove(int dx, int dy) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             if (currentBlock[i][j] != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
-                if (xt < 1 || xt >= W - 1 || yt >= H - 1) return false;
-                if (yt >= 1 && board[yt][xt] != ' ') return false;
+                if (!isInsideBoard(xt, yt)) return false;
+                if (hasBoardObstacle(xt, yt)) return false;
             }
     return true;
 }
