@@ -106,6 +106,26 @@ bool canMove(int dx, int dy) {
     return checkCollision(x + dx, y + dy, currentBlock);
 }
 
+void rotateMatrixCW(const char src[4][4], char dst[4][4]) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            dst[j][3 - i] = src[i][j];
+}
+
+void copyBlock(char dst[4][4], const char src[4][4]) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            dst[i][j] = src[i][j];
+}
+
+void rotateBlock() {
+    char temp[4][4];
+    rotateMatrixCW(currentBlock, temp);
+    if (checkCollision(x, y, temp)) {
+        copyBlock(currentBlock, temp);
+    }
+}
+
 void block2Board() {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
