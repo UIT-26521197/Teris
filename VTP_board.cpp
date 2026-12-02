@@ -74,5 +74,9 @@ bool showGameOverPrompt() {
     gotoXY(2, boxY + 4); setColor(7);  cout << "    Press [Q] to Quit Game    ";
     gotoXY(2, boxY + 5); setColor(12); cout << "==============================";
     setColor(7);
-    return false;
+    while (true) {
+        char c = tolower(_getch());
+        if (c == 'r') return true;
+        if (c == 'q') return false;
+    }
 }
