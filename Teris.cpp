@@ -1,5 +1,14 @@
+#ifndef GLOBALS_H
+#define GLOBALS_H
+
 #include <iostream>
 #include <conio.h>
+#include <windows.h>
+#include <ctime>
+#include <cstdlib>
+#include <vector>
+#include <algorithm>
+
 
 using namespace std;
 #define H 20
