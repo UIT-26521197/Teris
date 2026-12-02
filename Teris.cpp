@@ -117,6 +117,18 @@ void spawnBlock() {
     next_b = getNextFromBag();
     canHold = true;
 }
+void holdBlock() {
+    if (!canHold) return;
+    if (hold_b == -1) {
+        hold_b = b;
+        spawnBlock();
+    } else {
+        int temp = b;
+        loadShape(hold_b);
+        hold_b = temp;
+    }
+    canHold = false;
+}
 bool canMove(int dx, int dy){
     for (int i = 0; i < 4; i++ )
         for (int j = 0; j < 4; j++ )
