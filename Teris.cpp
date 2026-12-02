@@ -210,7 +210,17 @@ void draw(bool isPaused) {
 
     for (int i = 0; i < H; i++) {
         for (int j = 0; j < W; j++) {
-            renderCell(displayBoard[i][j]);
+            if (isPaused && i > 0 && i < H - 1 && j > 0 && j < W - 1) {
+                if (i == H / 2 && j == W / 2 - 3) {
+                    setColor(14);
+                    cout << "=== PAUSED ===";
+                    j += 6;
+                } else {
+                    cout << "  ";
+                }
+            } else {
+                renderCell(displayBoard[i][j]);
+            }
         }
         cout << "\n";
     }
