@@ -104,6 +104,19 @@ int getNextFromBag() {
     bag.pop_back();
     return res;
 }
+void loadShape(int type) {
+    x = W / 2 - 2;
+    y = 0;
+    b = type;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            currentBlock[i][j] = SHAPES[b][i][j];
+}
+void spawnBlock() {
+    loadShape(next_b);
+    next_b = getNextFromBag();
+    canHold = true;
+}
 bool canMove(int dx, int dy){
     for (int i = 0; i < 4; i++ )
         for (int j = 0; j < 4; j++ )
