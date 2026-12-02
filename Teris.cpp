@@ -15,11 +15,8 @@
 #include <termios.h>
 #include <unistd.h>
 #endif
-#include <ctime>
-#include <cstdlib>
 #include <vector>
 #include <algorithm>
-
 
 using namespace std;
 #define H 20
@@ -77,31 +74,6 @@ static void copyCurrentBlock()
             currentBlock[i][j] = blocks[b][i][j];
 }
 
-static int getGhostY()
-{
-    int ghostY = y;
-    while (true)
-    {
-        bool canFall = true;
-        for (int i = 0; i < 4 && canFall; i++)
-            for (int j = 0; j < 4; j++)
-                if (blocks[b][i][j] != ' ')
-                {
-                    int xt = x + j;
-                    int yt = ghostY + i + 1;
-                    if (xt < 1 || xt >= W - 1 || yt >= H - 1 ||
-                        board[yt][xt] != ' ')
-                    {
-                        canFall = false;
-                        break;
-                    }
-                }
-        if (!canFall)
-            break;
-        ghostY++;
-    }
-    return ghostY;
-}
 char blocks[][4][4] = {
     {{' ', 'I', ' ', ' '},
      {' ', 'I', ' ', ' '},
@@ -167,12 +139,7 @@ char blocks[][4][4] = {
      {' ', ' ', 'L', ' '},
      {'L', 'L', 'L', ' '},
      {' ', ' ', ' ', ' '}}};
-bool canMove(int dx, int dy)
-{
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            if (blocks[b][i][j] != ' ')
-            {
+
 vector<int> bag;
 int next_b = -1;
 int hold_b = -1;
@@ -187,6 +154,7 @@ const char SHAPES[7][4][4] = {
     {{' ',' ',' ',' '}, {'J',' ',' ',' '}, {'J','J','J',' '}, {' ',' ',' ',' '}},
     {{' ',' ',' ',' '}, {' ',' ','L',' '}, {'L','L','L',' '}, {' ',' ',' ',' '}}
 };
+
 int getNextFromBag() {
     if (bag.empty()) {
         bag = {0, 1, 2, 3, 4, 5, 6};
@@ -199,6 +167,7 @@ int getNextFromBag() {
     bag.pop_back();
     return res;
 }
+
 void loadShape(int type) {
     x = W / 2 - 2;
     y = 0;
@@ -207,11 +176,13 @@ void loadShape(int type) {
         for (int j = 0; j < 4; j++)
             currentBlock[i][j] = SHAPES[b][i][j];
 }
+
 void spawnBlock() {
     loadShape(next_b);
     next_b = getNextFromBag();
     canHold = true;
 }
+
 void holdBlock() {
     if (!canHold) return;
     if (hold_b == -1) {
@@ -224,33 +195,62 @@ void holdBlock() {
     }
     canHold = false;
 }
-bool canMove(int dx, int dy){
-    for (int i = 0; i < 4; i++ )
-        for (int j = 0; j < 4; j++ )
-            if (blocks[b][i][j] != ' ') {
-                int xt = x + j + dx;
-                int yt = y + i + dy;
-                if (xt < 1 || xt >= W - 1 || yt < 0 || yt >= H - 1)
-                    return false;
-                if (board[yt][xt] != ' ')
-                    return false;
+
+bool checkCollision(int nx, int ny, const char block[4][4]) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (block[i][j] != ' ') {
+                int xt = nx + j;
+                int yt = ny + i;
+                if (xt < 1 || xt >= W - 1 || yt >= H - 1) return false;
+                if (yt >= 1 && board[yt][xt] != ' ') return false;
             }
     return true;
 }
-void block2Board()
-{
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            if (blocks[b][i][j] != ' ')
-                board[y + i][x + j] = blocks[b][i][j];
+
+bool canMove(int dx, int dy) {
+    return checkCollision(x + dx, y + dy, currentBlock);
 }
-void boardDelBlock()
-{
+
+void rotateBlock() {
+    if (b == 1) return;
+    char temp[4][4];
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (blocks[b][i][j] != ' ')
+            temp[j][3 - i] = currentBlock[i][j];
+
+    int kicks[] = {0, -1, 1, -2, 2};
+    for (int k : kicks) {
+        if (checkCollision(x + k, y, temp)) {
+            x += k;
+            for (int i = 0; i < 4; i++)
+                for (int j = 0; j < 4; j++)
+                    currentBlock[i][j] = temp[i][j];
+            return;
+        }
+    }
+}
+
+int getGhostY() {
+    int gy = y;
+    while (checkCollision(x, gy + 1, currentBlock)) gy++;
+    return gy;
+}
+
+void block2Board() {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (currentBlock[i][j] != ' ')
+                board[y + i][x + j] = currentBlock[i][j];
+}
+
+void boardDelBlock() {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (currentBlock[i][j] != ' ')
                 board[y + i][x + j] = ' ';
 }
+
 void initBoard()
 {
     for (int i = 0; i < H; i++)
@@ -260,6 +260,7 @@ void initBoard()
             else
                 board[i][j] = ' ';
 }
+
 void draw()
 {
 #ifdef _WIN32
@@ -272,6 +273,7 @@ void draw()
         for (int j = 0; j < W; j++)
             cout << board[i][j];
 }
+
 void removeLine()
 {
     int i, j;
@@ -291,6 +293,7 @@ void removeLine()
         }
     }
 }
+
 void gotoXY(int cx, int cy)
 {
 #ifdef _WIN32
@@ -300,6 +303,7 @@ void gotoXY(int cx, int cy)
     cout << "\033[" << cy + 1 << ";" << cx + 1 << "H";
 #endif
 }
+
 void hideCursor()
 {
 #ifdef _WIN32
@@ -311,6 +315,7 @@ void hideCursor()
     cout << "\033[?25l";
 #endif
 }
+
 void setColor(int color) {
 #ifdef _WIN32
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
@@ -333,6 +338,7 @@ void setBlockColor(char c) {
         default:  setColor(7);  break;
     }
 }
+
 void renderCell(char c) {
     setBlockColor(c);
     if (c == ' ') cout << "  ";
@@ -340,6 +346,7 @@ void renderCell(char c) {
     else if (c == '.') cout << "::";
     else cout << "[]";
 }
+
 void draw(bool isPaused) {
     gotoXY(0, 0);
     int gy = getGhostY();
@@ -384,8 +391,6 @@ void draw(bool isPaused) {
     setColor(7);
 }
 
-
-
 int main()
 {
     hideCursor();
@@ -427,3 +432,5 @@ int main()
     }
     return 0;
 }
+
+#endif
