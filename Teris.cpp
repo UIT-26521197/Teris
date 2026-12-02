@@ -1,107 +1,152 @@
-#include "globals.h"
+#include <iostream>
+#include <conio.h>
 
+using namespace std;
+#define H 20
+#define W 15
 char board[H][W] = {};
-int x, y, b, next_b, hold_b = -1;
-bool canHold = true;
-int score = 0, highScore = 0, linesCleared = 0, level = 1, combo = -1;
-char currentBlock[4][4];
-vector<int> bag;
 
-bool isBomb = false;
-bool nextIsBomb = false;
-int spawnCounter = 0;
-
-bool showAIHint = true;
-int aiBestX = 0, aiBestY = 0, aiBestRot = 0;
-char aiBestBlock[4][4];
-
-int main() {
-    srand(time(0));
+int x, y, b;
+char blocks[][4][4] ={
+        {{' ','I',' ',' '},
+         {' ','I',' ',' '},
+         {' ','I',' ',' '},
+         {' ','I',' ',' '}},
+        {{' ','I',' ',' '},
+         {' ','I',' ',' '},
+         {' ','I',' ',' '},
+         {' ','I',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {'I','I','I','I'},
+         {' ',' ',' ',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','O','O',' '},
+         {' ','O','O',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','T',' ',' '},
+         {'T','T','T',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ','S','S',' '},
+         {'S','S',' ',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {'Z','Z',' ',' '},
+         {' ','Z','Z',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {'J',' ',' ',' '},
+         {'J','J','J',' '},
+         {' ',' ',' ',' '}},
+        {{' ',' ',' ',' '},
+         {' ',' ','L',' '},
+         {'L','L','L',' '},
+         {' ',' ',' ',' '}}
+};
+bool canMove(int dx, int dy){
+    for (int i = 0; i < 4; i++ )
+        for (int j = 0; j < 4; j++ )
+            if (blocks[b][i][j] != ' ') {
+                int xt = x + j + dx;
+                int yt = y + i + dy;
+                if (xt < 1 || xt >= W-1 || yt >= H-1 ) return false;
+                if (board[yt][xt] != ' ') return false;
+            }
+    return true;
+}
+void block2Board(){
+    for (int i = 0; i < 4; i++ )
+        for (int j = 0; j < 4; j++ )
+            if (blocks[b][i][j] != ' ')
+                board[y+i][x+j] = blocks[b][i][j];
+}
+void boardDelBlock(){
+    for (int i = 0; i < 4; i++ )
+        for (int j = 0; j < 4; j++ )
+            if (blocks[b][i][j] != ' ')
+                board[y+i][x+j] = ' ';
+}
+void initBoard(){
+    for (int i = 0 ; i < H ; i++)
+        for (int j = 0 ; j < W ; j++)
+            if (i == 0 || i == H-1 || j ==0 || j == W-1) board[i][j] = '#';
+            else board[i][j] = ' ';
+}
+void draw(){
     system("cls");
-    hideCursor();
-    initGame();
 
-    int tick = 0;
-    int speed = 10;
-    bool isPaused = false;
-
-    while (true) {
-        while (_kbhit()) {
-            char c = tolower(_getch());
-            if (c == 'q') {
-                gotoXY(0, H + 1);
-                return 0;
-            }
-            if (c == 'r') {
-                system("cls");
-                initGame();
-                isPaused = false;
-                break;
-            }
-            if (c == 'p') {
-                isPaused = !isPaused;
-                draw(isPaused);
-            }
-            if (c == 'h') {
-                showAIHint = !showAIHint;
-                draw(isPaused);
-            }
-
-            if (!isPaused) {
-                if (c == 'a' && canMove(-1, 0)) x--;
-                else if (c == 'd' && canMove(1, 0)) x++;
-                else if ((c == 's' || c == 'x') && canMove(0, 1)) { y++; score += 1; }
-                else if (c == 'w') rotateBlock();
-                else if (c == 'c') holdBlock();
-                else if (c == ' ') {
-                    while (canMove(0, 1)) { y++; score += 2; }
-                    tick = speed;
-                }
-                else if (c == 'g') {
-                    for (int i = 0; i < 4; i++)
-                        for (int j = 0; j < 4; j++)
-                            currentBlock[i][j] = aiBestBlock[i][j];
-                    x = aiBestX;
-                    y = aiBestY;
-                    score += 5;
-                    tick = speed;
-                }
-                if (score > highScore) highScore = score;
-                draw();
-            }
+    for (int i = 0 ; i < H ; i++, cout<<endl)
+        for (int j = 0 ; j < W ; j++) cout<<board[i][j];
+}
+void removeLine(){
+    int i,j;
+    for (i = H-2 ; i > 0 ; i-- ){
+        for (j = 0 ; j < W ; j++)
+            if (board[i][j] == ' ') break;
+        if (j == W){
+            for (int ii = i ; ii > 0 ; ii--)
+                for (int jj = 0; jj < W; jj++)
+                    board[ii][jj] = board[ii-1][jj];
+            i++;
+            draw();
+            _sleep(200);
         }
+    }
+}
 
-        if (isPaused) {
-            Sleep(50);
-            continue;
+int main()
+{
+    srand(time(0));
+    x = 5; y = 0; b = rand()%7;
+    initBoard();
+    while (1){
+        boardDelBlock();
+        if (kbhit()){
+            char c = getch();
+            if (c == 'a' && canMove(-1,0)) x--;
+            if (c == 'd' && canMove( 1,0)) x++;
+            if (c == 'x' && canMove( 0,1)) y++;
+            if (c == 'q') break;
         }
-
-        tick++;
-        speed = max(2, 11 - level);
-
-        if (tick >= speed) {
-            tick = 0;
-            if (canMove(0, 1)) {
-                y++;
-            } else {
-                block2Board();
-                removeLine();
-                spawnBlock();
-                if (!canMove(0, 0)) {
-                    draw();
-                    if (showGameOverPrompt()) {
-                        system("cls");
-                        initGame();
-                    } else {
-                        gotoXY(0, H + 1);
-                        break;
-                    }
-                }
-            }
+        if (canMove(0,1)) y++;
+        else{
+            block2Board();
+            removeLine();
+            x = 5; y = 0; b = rand()%7;
         }
-
+        block2Board();
         draw();
-        Sleep(50);
+        _sleep(500);
     }
     return 0;
 }
