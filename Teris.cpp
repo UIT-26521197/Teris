@@ -1,3 +1,6 @@
+#ifndef GLOBALS_H
+#define GLOBALS_H
+
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
@@ -12,6 +15,11 @@
 #include <termios.h>
 #include <unistd.h>
 #endif
+#include <ctime>
+#include <cstdlib>
+#include <vector>
+#include <algorithm>
+
 
 using namespace std;
 #define H 20
