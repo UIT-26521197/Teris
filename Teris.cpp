@@ -293,6 +293,25 @@ void block2Board() {
                 board[y + i][x + j] = currentBlock[i][j];
 }
 
+void removeLine() {
+    int linesThisTurn = 0;
+    for (int i = H - 2; i > 0; i--) {
+        bool full = true;
+        for (int j = 1; j < W - 1; j++) {
+            if (board[i][j] == ' ') { full = false; break; }
+        }
+        if (full) {
+            linesThisTurn++;
+
+            for (int ii = i; ii > 1; ii--)
+                for (int jj = 1; jj < W - 1; jj++)
+                    board[ii][jj] = board[ii - 1][jj];
+            for (int jj = 1; jj < W - 1; jj++)
+                board[1][jj] = ' ';
+            i++;
+        }
+    }
+}
 void hideCursor()
 {
 #ifdef _WIN32
