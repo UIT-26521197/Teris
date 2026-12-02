@@ -51,7 +51,7 @@ void removeLine() {
     }
     if (linesThisTurn > 0) {
         combo++;
-        int points[] = {0, 100, 300, 500, 800};
+        int points[] = {0, 100, 300, 500, 800}; // Standards Tetris Points
         score += points[linesThisTurn] * level + (combo > 0 ? 50 * combo * level : 0);
         if (score > highScore) highScore = score;
         linesCleared += linesThisTurn;
