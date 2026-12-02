@@ -90,16 +90,20 @@ bool hasBoardObstacle(int xt, int yt) {
     return yt >= 1 && board[yt][xt] != ' ';
 }
 
-bool canMove(int dx, int dy) {
+bool checkCollision(int nx, int ny, const char block[4][4]) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (currentBlock[i][j] != ' ') {
-                int xt = x + j + dx;
-                int yt = y + i + dy;
+            if (block[i][j] != ' ') {
+                int xt = nx + j;
+                int yt = ny + i;
                 if (!isInsideBoard(xt, yt)) return false;
                 if (hasBoardObstacle(xt, yt)) return false;
             }
     return true;
+}
+
+bool canMove(int dx, int dy) {
+    return checkCollision(x + dx, y + dy, currentBlock);
 }
 
 void block2Board() {
