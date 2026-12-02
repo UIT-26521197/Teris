@@ -154,7 +154,20 @@ void setColor(int color) {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
 }
 
-
+void setBlockColor(char c) {
+    switch (c) {
+        case 'I': setColor(11); break; // Xanh lơ
+        case 'O': setColor(14); break; // Vàng
+        case 'T': setColor(13); break; // Tím
+        case 'S': setColor(10); break; // Xanh lá
+        case 'Z': setColor(12); break; // Đỏ
+        case 'J': setColor(9);  break; // Xanh dương
+        case 'L': setColor(6);  break; // Cam
+        case '#': setColor(8);  break; // Tường xám
+        case '.': setColor(8);  break; // Bóng Ghost Piece
+        default:  setColor(7);  break;
+    }
+}
 
 int main()
 {
