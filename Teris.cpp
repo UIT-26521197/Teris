@@ -280,6 +280,10 @@ void initGame() {
     level = 1;
     combo = -1;
     hold_b = -1;
+
+    bag.clear();
+    next_b = getNextFromBag();
+    spawnBlock();
 }
 
 void hideCursor()
