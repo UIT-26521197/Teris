@@ -209,17 +209,26 @@ void draw(bool isPaused) {
     }
 
     for (int i = 0; i < H; i++) {
-        for (int j = 0; j < W; j++) {
-            if (isPaused && i > 0 && i < H - 1 && j > 0 && j < W - 1) {
-                if (i == H / 2 && j == W / 2 - 3) {
-                    setColor(14);
-                    cout << "=== PAUSED ===";
-                    j += 6;
-                } else {
-                    cout << "  ";
-                }
-            } else {
-                renderCell(displayBoard[i][j]);
+        setColor(7);
+        if (i == 1)  { setColor(11); cout << "   ====== TETRIS DELUXE ======"; }
+        if (i == 3)  cout << "   High Score : " << highScore << "          ";
+        if (i == 4)  cout << "   Score      : " << score << "          ";
+        if (i == 5)  cout << "   Lines      : " << linesCleared << "          ";
+        if (i == 6)  cout << "   Level      : " << level << "          ";
+        if (i == 7)  {
+            setColor(14);
+            if (combo > 0) cout << "   Combo      : x" << combo << " !        ";
+            else           cout << "                          ";
+        }
+
+        if (i == 9)  cout << "   [ NEXT ]        [ HOLD (C) ]";
+        if (i >= 10 && i <= 13) {
+            cout << "   ";
+            for (int nj = 0; nj < 4; nj++) renderCell(SHAPES[next_b][i - 10][nj]);
+            cout << "        ";
+            for (int hj = 0; hj < 4; hj++) {
+                if (hold_b != -1) renderCell(SHAPES[hold_b][i - 10][hj]);
+                else cout << "  ";
             }
         }
         cout << "\n";
