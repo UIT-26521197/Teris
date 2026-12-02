@@ -324,6 +324,8 @@ void removeLine() {
         if (score > highScore) highScore = score;
         linesCleared += linesThisTurn;
         level = 1 + (linesCleared / 10);
+        Beep(750, 80); // Âm báo ăn điểm
+        draw();
     } else {
         combo = -1;
     }
