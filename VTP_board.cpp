@@ -62,3 +62,17 @@ void removeLine() {
         combo = -1;
     }
 }
+// Hộp thoại YOU LOSE với tùy chọn Restart hoặc Quit
+bool showGameOverPrompt() {
+    Beep(300, 250);
+    Beep(200, 400);
+    int boxY = H / 2 - 3;
+    gotoXY(2, boxY);     setColor(12); cout << "==============================";
+    gotoXY(2, boxY + 1); setColor(12); cout << "          YOU LOSE!           ";
+    gotoXY(2, boxY + 2); setColor(14); cout << "     Final Score: " << score << "        ";
+    gotoXY(2, boxY + 3); setColor(10); cout << "    Press [R] to Restart      ";
+    gotoXY(2, boxY + 4); setColor(7);  cout << "    Press [Q] to Quit Game    ";
+    gotoXY(2, boxY + 5); setColor(12); cout << "==============================";
+    setColor(7);
+    return false;
+}
