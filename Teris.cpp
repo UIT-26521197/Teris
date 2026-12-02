@@ -168,7 +168,13 @@ void setBlockColor(char c) {
         default:  setColor(7);  break;
     }
 }
-
+void renderCell(char c) {
+    setBlockColor(c);
+    if (c == ' ') cout << "  ";
+    else if (c == '#') cout << "##";
+    else if (c == '.') cout << "::";
+    else cout << "[]";
+}
 int main()
 {
     hideCursor();
