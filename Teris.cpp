@@ -186,6 +186,39 @@ void draw(bool isPaused) {
     }
     setColor(7);
 }
+
+void draw(bool isPaused) {
+    gotoXY(0, 0);
+    int gy = getGhostY();
+
+    char displayBoard[H][W];
+    for (int i = 0; i < H; i++)
+        for (int j = 0; j < W; j++)
+            displayBoard[i][j] = board[i][j];
+
+    if (!isPaused) {
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                if (currentBlock[i][j] != ' ' && gy + i > 0 && displayBoard[gy + i][x + j] == ' ')
+                    displayBoard[gy + i][x + j] = '.';
+
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                if (currentBlock[i][j] != ' ' && y + i > 0)
+                    displayBoard[y + i][x + j] = currentBlock[i][j];
+    }
+
+    for (int i = 0; i < H; i++) {
+        for (int j = 0; j < W; j++) {
+            renderCell(displayBoard[i][j]);
+        }
+        cout << "\n";
+    }
+    setColor(7);
+}
+
+
+
 int main()
 {
     hideCursor();
@@ -220,7 +253,7 @@ int main()
             b = rand() % 7;
         }
         block2Board();
-        draw();
+        draw(false);
         _sleep(500);
     }
     return 0;
