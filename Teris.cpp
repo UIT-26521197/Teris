@@ -316,6 +316,17 @@ void removeLine() {
             i++;
         }
     }
+    
+    if (linesThisTurn > 0) {
+        combo++;
+        int points[] = {0, 100, 300, 500, 800};
+        score += points[linesThisTurn] * level + (combo > 0 ? 50 * combo * level : 0);
+        if (score > highScore) highScore = score;
+        linesCleared += linesThisTurn;
+        level = 1 + (linesCleared / 10);
+    } else {
+        combo = -1;
+    }
 }
 void hideCursor()
 {
