@@ -118,9 +118,17 @@ void copyBlock(char dst[4][4], const char src[4][4]) {
             dst[i][j] = src[i][j];
 }
 
+bool isSameShape(const char a[4][4], const char c[4][4]) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (a[i][j] != c[i][j]) return false;
+    return true;
+}
+
 void rotateBlock() {
     char temp[4][4];
     rotateMatrixCW(currentBlock, temp);
+    if (isSameShape(currentBlock, temp)) return;
     if (checkCollision(x, y, temp)) {
         copyBlock(currentBlock, temp);
     }
