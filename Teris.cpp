@@ -82,22 +82,14 @@ void loadCurrentBlock() {
             currentBlock[i][j] = blocks[b][i][j];
 }
 
-bool isInsideBoard(int xt, int yt) {
-    return xt >= 1 && xt < W - 1 && yt < H - 1;
-}
-
-bool hasBoardObstacle(int xt, int yt) {
-    return yt >= 1 && board[yt][xt] != ' ';
-}
-
 bool checkCollision(int nx, int ny, const char block[4][4]) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             if (block[i][j] != ' ') {
                 int xt = nx + j;
                 int yt = ny + i;
-                if (!isInsideBoard(xt, yt)) return false;
-                if (hasBoardObstacle(xt, yt)) return false;
+                if (xt < 1 || xt >= W - 1 || yt >= H - 1) return false;
+                if (yt >= 1 && board[yt][xt] != ' ') return false;
             }
     return true;
 }
@@ -125,13 +117,9 @@ void rotateBlock() {
     }
 }
 
-bool isGrounded() {
-    return !canMove(0, 1);
-}
-
 int getGhostY() {
     int gy = y;
-    while (gy < H - 1 && checkCollision(x, gy + 1, currentBlock)) gy++;
+    while (checkCollision(x, gy + 1, currentBlock)) gy++;
     return gy;
 }
 
