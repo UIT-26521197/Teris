@@ -34,6 +34,12 @@ void removeLine() {
         }
         if (full) {
             linesThisTurn++;
+            
+            // Hiệu ứng nháy sáng hàng vừa ăn điểm
+            gotoXY(2, i);
+            setColor(15);
+            for (int j = 1; j < W - 1; j++) cout << "==";
+            Sleep(70);
 
             for (int ii = i; ii > 1; ii--)
                 for (int jj = 1; jj < W - 1; jj++)
