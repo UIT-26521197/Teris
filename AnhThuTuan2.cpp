@@ -1,4 +1,3 @@
-// File: member4_ui.cpp
 #include <iostream>
 using namespace std;
 
