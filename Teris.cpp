@@ -1,6 +1,17 @@
 #include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <thread>
+#include <chrono>
+
+#ifdef _WIN32
 #include <conio.h>
-#include <globals.h>
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <termios.h>
+#include <unistd.h>
+#endif
 
 using namespace std;
 #define H 20
@@ -8,6 +19,81 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y, b;
+char currentBlock[4][4];
+extern char blocks[][4][4];
+
+#ifndef _WIN32
+static int kbhit()
+{
+    termios oldSettings, newSettings;
+    int oldFlags = fcntl(STDIN_FILENO, F_GETFL, 0);
+
+    tcgetattr(STDIN_FILENO, &oldSettings);
+    newSettings = oldSettings;
+    newSettings.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newSettings);
+    fcntl(STDIN_FILENO, F_SETFL, oldFlags | O_NONBLOCK);
+
+    char c;
+    int result = read(STDIN_FILENO, &c, 1);
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldSettings);
+    fcntl(STDIN_FILENO, F_SETFL, oldFlags);
+    return result > 0;
+}
+
+static char getch()
+{
+    termios oldSettings, newSettings;
+    char c;
+
+    tcgetattr(STDIN_FILENO, &oldSettings);
+    newSettings = oldSettings;
+    newSettings.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newSettings);
+    read(STDIN_FILENO, &c, 1);
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldSettings);
+    return c;
+}
+#endif
+
+static void sleepMillis(int milliseconds)
+{
+    this_thread::sleep_for(chrono::milliseconds(milliseconds));
+}
+
+static void copyCurrentBlock()
+{
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            currentBlock[i][j] = blocks[b][i][j];
+}
+
+static int getGhostY()
+{
+    int ghostY = y;
+    while (true)
+    {
+        bool canFall = true;
+        for (int i = 0; i < 4 && canFall; i++)
+            for (int j = 0; j < 4; j++)
+                if (blocks[b][i][j] != ' ')
+                {
+                    int xt = x + j;
+                    int yt = ghostY + i + 1;
+                    if (xt < 1 || xt >= W - 1 || yt >= H - 1 ||
+                        board[yt][xt] != ' ')
+                    {
+                        canFall = false;
+                        break;
+                    }
+                }
+        if (!canFall)
+            break;
+        ghostY++;
+    }
+    return ghostY;
+}
 char blocks[][4][4] = {
     {{' ', 'I', ' ', ' '},
      {' ', 'I', ' ', ' '},
@@ -81,7 +167,7 @@ bool canMove(int dx, int dy)
             {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
-                if (xt < 1 || xt >= W - 1 || yt >= H - 1)
+                if (xt < 1 || xt >= W - 1 || yt < 0 || yt >= H - 1)
                     return false;
                 if (board[yt][xt] != ' ')
                     return false;
@@ -113,7 +199,11 @@ void initBoard()
 }
 void draw()
 {
+#ifdef _WIN32
     system("cls");
+#else
+    cout << "\033[2J\033[H";
+#endif
 
     for (int i = 0; i < H; i++, cout << endl)
         for (int j = 0; j < W; j++)
@@ -134,24 +224,36 @@ void removeLine()
                     board[ii][jj] = board[ii - 1][jj];
             i++;
             draw();
-            _sleep(200);
+            sleepMillis(200);
         }
     }
 }
 void gotoXY(int cx, int cy)
 {
+#ifdef _WIN32
     COORD coord = {(SHORT)cx, (SHORT)cy};
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+#else
+    cout << "\033[" << cy + 1 << ";" << cx + 1 << "H";
+#endif
 }
 void hideCursor()
 {
+#ifdef _WIN32
     CONSOLE_CURSOR_INFO cursorInfo;
     GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &cursorInfo);
     cursorInfo.bVisible = false;
     SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &cursorInfo);
+#else
+    cout << "\033[?25l";
+#endif
 }
 void setColor(int color) {
+#ifdef _WIN32
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+#else
+    cout << "\033[" << (30 + (color % 8)) << "m";
+#endif
 }
 
 void setBlockColor(char c) {
@@ -177,18 +279,6 @@ void renderCell(char c) {
 }
 void draw(bool isPaused) {
     gotoXY(0, 0);
-
-    for (int i = 0; i < H; i++) {
-        for (int j = 0; j < W; j++) {
-            renderCell(board[i][j]);
-        }
-        cout << "\n";
-    }
-    setColor(7);
-}
-
-void draw(bool isPaused) {
-    gotoXY(0, 0);
     int gy = getGhostY();
 
     char displayBoard[H][W];
@@ -199,46 +289,33 @@ void draw(bool isPaused) {
     if (!isPaused) {
         for (int i = 0; i < 4; i++)
             for (int j = 0; j < 4; j++)
-                if (currentBlock[i][j] != ' ' && gy + i > 0 && displayBoard[gy + i][x + j] == ' ')
+                if (gy + i > 0 && gy + i < H &&
+                    x + j >= 0 && x + j < W &&
+                    currentBlock[i][j] != ' ' &&
+                    displayBoard[gy + i][x + j] == ' ')
                     displayBoard[gy + i][x + j] = '.';
-
         for (int i = 0; i < 4; i++)
             for (int j = 0; j < 4; j++)
-                if (currentBlock[i][j] != ' ' && y + i > 0)
+                if (y + i > 0 && y + i < H &&
+                    x + j >= 0 && x + j < W &&
+                    currentBlock[i][j] != ' ')
                     displayBoard[y + i][x + j] = currentBlock[i][j];
     }
 
     for (int i = 0; i < H; i++) {
+        // --- vẽ bàn chơi ---
+        for (int j = 0; j < W; j++) {
+            if (isPaused && i > 0 && i < H - 1 && j > 0 && j < W - 1) {
+                if (i == H / 2 && j == W / 2 - 3) {
+                    setColor(14);
+                    cout << "=== PAUSED ===";
+                    j += 6;
+                } else cout << "  ";
+            } else renderCell(displayBoard[i][j]);
+        }
+        // --- bảng thông tin bên phải ---
         setColor(7);
-        if (i == 1)  { setColor(11); cout << "   ====== TETRIS DELUXE ======"; }
-        if (i == 3)  cout << "   High Score : " << highScore << "          ";
-        if (i == 4)  cout << "   Score      : " << score << "          ";
-        if (i == 5)  cout << "   Lines      : " << linesCleared << "          ";
-        if (i == 6)  cout << "   Level      : " << level << "          ";
-        if (i == 7)  {
-            setColor(14);
-            if (combo > 0) cout << "   Combo      : x" << combo << " !        ";
-            else           cout << "                          ";
-        }
-
-        if (i == 9)  cout << "   [ NEXT ]        [ HOLD (C) ]";
-        if (i >= 10 && i <= 13) {
-            cout << "   ";
-            for (int nj = 0; nj < 4; nj++) renderCell(SHAPES[next_b][i - 10][nj]);
-            cout << "        ";
-            for (int hj = 0; hj < 4; hj++) {
-                if (hold_b != -1) renderCell(SHAPES[hold_b][i - 10][hj]);
-                else cout << "  ";
-            }
-        }
-        if (i == 16) { setColor(10); cout << "   --- CONTROLS ---"; }
-        if (i == 17) cout << "   A / D  : Move Left / Right";
-        if (i == 18) cout << "   W      : Rotate (Wall Kick)";
-        if (i == 19) cout << "   S      : Soft Drop";
-        if (i == 20) cout << "   Space  : Hard Drop";
-        if (i == 21) cout << "   C      : Hold Block";
-        if (i == 22) cout << "   P      : Pause / Resume";
-        if (i == 23) cout << "   R / Q  : Restart / Quit";
+        // ... (phần i == 1 ... i == 23 như bạn đã có)
         cout << "\n";
     }
     setColor(7);
@@ -252,7 +329,8 @@ int main()
     srand(time(0));
     x = 5;
     y = 0;
-    b = rand() % 7;
+    b = rand() % 16;
+    copyCurrentBlock();
     initBoard();
     while (1)
     {
@@ -277,11 +355,12 @@ int main()
             removeLine();
             x = 5;
             y = 0;
-            b = rand() % 7;
+            b = rand() % 16;
+            copyCurrentBlock();
         }
         block2Board();
         draw(false);
-        _sleep(500);
+        sleepMillis(500);
     }
     return 0;
 }
