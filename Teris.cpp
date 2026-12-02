@@ -231,6 +231,14 @@ void draw(bool isPaused) {
                 else cout << "  ";
             }
         }
+        if (i == 16) { setColor(10); cout << "   --- CONTROLS ---"; }
+        if (i == 17) cout << "   A / D  : Move Left / Right";
+        if (i == 18) cout << "   W      : Rotate (Wall Kick)";
+        if (i == 19) cout << "   S      : Soft Drop";
+        if (i == 20) cout << "   Space  : Hard Drop";
+        if (i == 21) cout << "   C      : Hold Block";
+        if (i == 22) cout << "   P      : Pause / Resume";
+        if (i == 23) cout << "   R / Q  : Restart / Quit";
         cout << "\n";
     }
     setColor(7);
