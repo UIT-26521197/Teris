@@ -1,5 +1,6 @@
 #include <iostream>
 #include <conio.h>
+#include <globals.h>
 
 using namespace std;
 #define H 20
@@ -149,4 +150,10 @@ int main()
         _sleep(500);
     }
     return 0;
+}
+
+
+void gotoXY(int cx, int cy) {
+    COORD coord = {(SHORT)cx, (SHORT)cy};
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
 }
