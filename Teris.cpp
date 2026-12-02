@@ -92,6 +92,18 @@ char blocks[][4][4] ={
          {'L','L','L',' '},
          {' ',' ',' ',' '}}
 };
+int getNextFromBag() {
+    if (bag.empty()) {
+        bag = {0, 1, 2, 3, 4, 5, 6};
+        for (int i = 6; i > 0; i--) {
+            int j = rand() % (i + 1);
+            swap(bag[i], bag[j]);
+        }
+    }
+    int res = bag.back();
+    bag.pop_back();
+    return res;
+}
 bool canMove(int dx, int dy){
     for (int i = 0; i < 4; i++ )
         for (int j = 0; j < 4; j++ )
