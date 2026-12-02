@@ -1,4 +1,3 @@
-// File: VTP_board.cpp
 #include "globals.h"
 
 void initGame() {
