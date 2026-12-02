@@ -144,6 +144,16 @@ void rotateBlock() {
     tryApplyWallKick(temp);
 }
 
+bool isGrounded() {
+    return !canMove(0, 1);
+}
+
+int getGhostY() {
+    int gy = y;
+    while (gy < H - 1 && checkCollision(x, gy + 1, currentBlock)) gy++;
+    return gy;
+}
+
 void block2Board() {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
