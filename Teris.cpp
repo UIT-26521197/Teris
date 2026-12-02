@@ -125,13 +125,23 @@ bool isSameShape(const char a[4][4], const char c[4][4]) {
     return true;
 }
 
+bool tryApplyWallKick(const char rotated[4][4]) {
+    int kicks[] = {0, -1, 1, -2, 2};
+    for (int k : kicks) {
+        if (checkCollision(x + k, y, rotated)) {
+            x += k;
+            copyBlock(currentBlock, rotated);
+            return true;
+        }
+    }
+    return false;
+}
+
 void rotateBlock() {
     char temp[4][4];
     rotateMatrixCW(currentBlock, temp);
     if (isSameShape(currentBlock, temp)) return;
-    if (checkCollision(x, y, temp)) {
-        copyBlock(currentBlock, temp);
-    }
+    tryApplyWallKick(temp);
 }
 
 void block2Board() {
