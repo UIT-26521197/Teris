@@ -1,5 +1,8 @@
 #include <iostream>
 #include <conio.h>
+#include <windows.h>
+#include <ctime>
+#include <vector>
 
 using namespace std;
 #define H 20
