@@ -12,8 +12,15 @@ void initGame() {
     level = 1;
     combo = -1;
     hold_b = -1;
-    
+
     bag.clear();
     next_b = getNextFromBag();
     spawnBlock();
+}
+
+void block2Board() {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (currentBlock[i][j] != ' ' && y + i > 0)
+                board[y + i][x + j] = currentBlock[i][j];
 }
