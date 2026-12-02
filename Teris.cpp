@@ -175,6 +175,17 @@ void renderCell(char c) {
     else if (c == '.') cout << "::";
     else cout << "[]";
 }
+void draw(bool isPaused) {
+    gotoXY(0, 0);
+
+    for (int i = 0; i < H; i++) {
+        for (int j = 0; j < W; j++) {
+            renderCell(board[i][j]);
+        }
+        cout << "\n";
+    }
+    setColor(7);
+}
 int main()
 {
     hideCursor();
