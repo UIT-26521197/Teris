@@ -614,15 +614,31 @@ while (_kbhit()) {
             if (key == 0 || key == 224) {
                 int arrow = _getch();
                 if (!isPaused) {
-                    if (arrow == 75 && canMove(-1, 0)) x--;                     
-                    else if (arrow == 77 && canMove(1, 0)) x++;                 
-                    else if (arrow == 80 && canMove(0, 1)) { y++; score += 1; }  
-                    else if (arrow == 72) rotateBlock();                         
+                    if (arrow == 75 && canMove(-1, 0)) x--;                     // Trái
+                    else if (arrow == 77 && canMove(1, 0)) x++;                 // Phải
+                    else if (arrow == 80 && canMove(0, 1)) { y++; score += 1; } // Xuống
+                    else if (arrow == 72) rotateBlock();                        // Lên (Xoay)
 
                     if (score > highScore) highScore = score;
                     draw();
                 }
                 continue;
+            }
+
+            if (key == 27 && _kbhit()) {
+                if (_getch() == 91 && _kbhit()) {
+                    int arrow = _getch();
+                    if (!isPaused) {
+                        if (arrow == 'D' && canMove(-1, 0)) x--;                     // Trái
+                        else if (arrow == 'C' && canMove(1, 0)) x++;                 // Phải
+                        else if (arrow == 'B' && canMove(0, 1)) { y++; score += 1; } // Xuống
+                        else if (arrow == 'A') rotateBlock();                        // Lên (Xoay)
+
+                        if (score > highScore) highScore = score;
+                        draw();
+                    }
+                    continue;
+                }
             }
 
             char c = tolower(key);
