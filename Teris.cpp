@@ -607,7 +607,25 @@ int main() {
 
 
     while (true) {
-
+if (!isPaused) {
+            if (GetAsyncKeyState(VK_LEFT) & 0x8000) {
+                if (canMove(-1, 0)) x--;
+                draw();
+            }
+            if (GetAsyncKeyState(VK_RIGHT) & 0x8000) {
+                if (canMove(1, 0)) x++;
+                draw();
+            }
+            if (GetAsyncKeyState(VK_DOWN) & 0x8000) {
+                if (canMove(0, 1)) { y++; score += 1; }
+                draw();
+            }
+            if (GetAsyncKeyState(VK_UP) & 0x0001) {
+                rotateBlock();
+                draw();
+            }
+            if (score > highScore) highScore = score;
+        }
 while (_kbhit()) {
             int key = _getch();
 
