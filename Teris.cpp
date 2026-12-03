@@ -608,66 +608,52 @@ int main() {
 
     while (true) {
 
-        while (_kbhit()) {
+while (_kbhit()) {
+            int key = _getch();
 
-            char c = tolower(_getch());
+            if (key == 0 || key == 224) {
+                int arrow = _getch();
+                if (!isPaused) {
+                    if (arrow == 75 && canMove(-1, 0)) x--;                     
+                    else if (arrow == 77 && canMove(1, 0)) x++;                 
+                    else if (arrow == 80 && canMove(0, 1)) { y++; score += 1; }  
+                    else if (arrow == 72) rotateBlock();                         
 
+                    if (score > highScore) highScore = score;
+                    draw();
+                }
+                continue;
+            }
+
+            char c = tolower(key);
             if (c == 'q') {
-
                 gotoXY(0, H + 1);
-
                 return 0;
-
             }
-
             if (c == 'r') {
-
                 system("cls");
-
                 initGame();
-
                 isPaused = false;
-
                 break;
-
             }
-
             if (c == 'p') {
-
                 isPaused = !isPaused;
-
                 draw(isPaused);
-
             }
-
-
 
             if (!isPaused) {
-
                 if (c == 'a' && canMove(-1, 0)) x--;
-
                 else if (c == 'd' && canMove(1, 0)) x++;
-
                 else if ((c == 's' || c == 'x') && canMove(0, 1)) { y++; score += 1; }
-
                 else if (c == 'w') rotateBlock();
-
                 else if (c == 'c') holdBlock();
-
                 else if (c == ' ') {
-
                     while (canMove(0, 1)) { y++; score += 2; }
-
                     tick = speed;
-
                 }
-
                 if (score > highScore) highScore = score;
-
                 draw();
-
             }
-
         }
 
 
